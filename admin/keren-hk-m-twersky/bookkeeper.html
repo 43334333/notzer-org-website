@@ -478,15 +478,16 @@
         /* ── Custom Checkbox ───────────────────────────── */
         .custom-checkbox {
             position: relative;
-            width: 18px;
-            height: 18px;
+            width: 19px;
+            height: 19px;
             cursor: pointer;
+            display: inline-block;
         }
         .custom-checkbox input {
             position: absolute;
             opacity: 0;
-            width: 18px;
-            height: 18px;
+            width: 19px;
+            height: 19px;
             cursor: pointer;
             margin: 0;
             z-index: 1;
@@ -494,18 +495,23 @@
         .custom-checkbox .checkmark {
             position: absolute;
             inset: 0;
-            background: rgba(255,255,255,0.06);
-            border: 1.5px solid rgba(255,255,255,0.15);
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.55);
             border-radius: 5px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
             transition: all 0.2s;
         }
-        .custom-checkbox input:hover + .checkmark {
-            border-color: rgba(77, 171, 247, 0.5);
-            background: rgba(77, 171, 247, 0.08);
+        .custom-checkbox input:not(:disabled):hover + .checkmark {
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.16);
+        }
+        .custom-checkbox input:focus-visible + .checkmark {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
         }
         .custom-checkbox input:checked + .checkmark {
-            background: #4dabf7;
-            border-color: #4dabf7;
+            background: var(--accent, #3b82f6);
+            border-color: var(--accent, #3b82f6);
         }
         .custom-checkbox input:checked + .checkmark::after {
             content: '';
@@ -517,6 +523,34 @@
             border: solid #fff;
             border-width: 0 2px 2px 0;
             transform: rotate(45deg);
+        }
+        .custom-checkbox input:indeterminate + .checkmark {
+            background: var(--accent, #3b82f6);
+            border-color: var(--accent, #3b82f6);
+        }
+        .custom-checkbox input:indeterminate + .checkmark::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 8px;
+            height: 2px;
+            background: #fff;
+            transform: translate(-50%, -50%);
+            border-radius: 1px;
+        }
+        .custom-checkbox input:disabled {
+            cursor: not-allowed;
+        }
+        .custom-checkbox input:disabled + .checkmark {
+            border: 1.5px dashed rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.02);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .custom-checkbox.is-disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         /* ── Status Badges ─────────────────────────────── */
@@ -573,6 +607,24 @@
             border: 1px solid rgba(255, 82, 82, 0.25);
         }
         .badge-reversed .badge-dot { background: #ff6b6b; }
+        .badge-void {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+        .badge-void .badge-dot { background: #f87171; }
+        .badge-credit, .badge-refunded {
+            background: rgba(168, 85, 247, 0.12);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.25);
+        }
+        .badge-credit .badge-dot, .badge-refunded .badge-dot { background: #c084fc; }
+        .badge-declined {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .badge-declined .badge-dot { background: #ef4444; }
         .badge-high {
             background: rgba(52, 211, 153, 0.15);
             color: #34d399;
@@ -582,6 +634,28 @@
             background: rgba(251, 191, 36, 0.15);
             color: #fbbf24;
             border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .btn-row-action {
+            padding: 0.25rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .btn-row-action:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
         }
 
         /* ── Empty State ───────────────────────────────── */
@@ -1573,13 +1647,16 @@
             <!-- Filter & Action Bar -->
             <div class="filter-bar">
                 <div class="filter-pills" id="depFilterPills">
-                    <button class="filter-pill active" data-filter="pending" onclick="setDepFilter('pending')">
+                    <button class="filter-pill active" data-filter="pending" data-depfilter="pending" onclick="setDepFilter('pending')">
                         Pending Deposits<span class="pill-count" id="countDepPending">0</span>
                     </button>
-                    <button class="filter-pill" data-filter="cleared" onclick="setDepFilter('cleared')">
+                    <button class="filter-pill" data-filter="cleared" data-depfilter="cleared" onclick="setDepFilter('cleared')">
                         Deposited<span class="pill-count" id="countDepCleared">0</span>
                     </button>
-                    <button class="filter-pill" data-filter="all" onclick="setDepFilter('all')">
+                    <button class="filter-pill" data-filter="void" data-depfilter="void" onclick="setDepFilter('void')">
+                        Void / Credited<span class="pill-count" id="countDepVoid">0</span>
+                    </button>
+                    <button class="filter-pill" data-filter="all" data-depfilter="all" onclick="setDepFilter('all')">
                         All<span class="pill-count" id="countDepAll">0</span>
                     </button>
                 </div>
@@ -1611,10 +1688,12 @@
                                 <th>Donor</th>
                                 <th>Gross</th>
                                 <th>Fee</th>
+                                <th>Fund Fee</th>
                                 <th>Net to Transfer</th>
                                 <th>Method</th>
                                 <th>Deposit Status</th>
                                 <th>Deposit Batch ID</th>
+                                <th style="text-align:center;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="depositTxBody">
@@ -1952,7 +2031,7 @@
         </div>
         <div class="modal-body">
             <div class="recon-summary-card" style="margin-bottom:1.25rem; padding:1rem 1.25rem;">
-                <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; text-align:center;">
+                <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; text-align:center;">
                     <div>
                         <div style="font-size:0.75rem; color:#888;">Transactions</div>
                         <div style="font-size:1.1rem; font-weight:700; color:#fff;" id="depModalTxCount">0</div>
@@ -1962,11 +2041,15 @@
                         <div style="font-size:1.1rem; font-weight:700; color:#fff;" id="depModalGross">$0.00</div>
                     </div>
                     <div>
-                        <div style="font-size:0.75rem; color:#888;">Fees Withheld</div>
+                        <div style="font-size:0.75rem; color:#888;">Processor Fees</div>
                         <div style="font-size:1.1rem; font-weight:700; color:#ff6b6b;" id="depModalFees">$0.00</div>
                     </div>
                     <div>
-                        <div style="font-size:0.75rem; color:#888;">Net Transferred</div>
+                        <div style="font-size:0.75rem; color:#888;">Fund Fees</div>
+                        <div style="font-size:1.1rem; font-weight:700; color:#fbbf24;" id="depModalFundFees">$0.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.75rem; color:#888;">Net to Transfer</div>
                         <div style="font-size:1.1rem; font-weight:700; color:#34d399;" id="depModalNet">$0.00</div>
                     </div>
                 </div>
@@ -2077,6 +2160,188 @@
                 <div class="modal-footer" style="padding: 1rem 0 0; border-top:none;">
                     <button type="button" class="modal-btn modal-btn-cancel" onclick="closeDisbursementModal()">Cancel</button>
                     <button type="submit" class="modal-btn modal-btn-confirm" id="disbSaveBtn">Save Withdrawal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Transaction Details & Adjustment Modal ═══ -->
+<div class="modal-overlay" id="txActionModal" onclick="if (event.target === this) closeTxActionModal()">
+    <div class="modal-card" style="max-width: 680px;">
+        <div class="modal-header">
+            <div>
+                <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:#fff;">Transaction Details & Adjustment</h3>
+                <div style="font-size:0.78rem; color:#888; margin-top:2px;" id="txModalSubtitle">Ref: —</div>
+            </div>
+            <button class="modal-close" onclick="closeTxActionModal()">×</button>
+        </div>
+        <div class="modal-body" style="padding: 1.25rem 1.5rem; max-height: 75vh;">
+            <!-- Locked Alert (if in a batch) -->
+            <div id="txLockedBanner" style="display:none; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                <div style="display:flex; align-items:flex-start; gap:0.6rem;">
+                    <span style="font-size:1.1rem; line-height:1;">🔒</span>
+                    <div style="font-size:0.83rem; color:#fca5a5; line-height:1.45;">
+                        <strong>Transaction Locked:</strong> This transaction is locked in Deposit Batch <code id="txLockedBatchId" style="background:rgba(0,0,0,0.3); padding:2px 5px; border-radius:4px; font-weight:600; color:#fff;">—</code>. Reverse the batch in Deposit History first if you need to adjust, credit, or void it.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Read-Only Details Grid -->
+            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem;">
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:#888; font-weight:600; margin-bottom:0.75rem;">Transaction Information</div>
+                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem 1rem; font-size:0.83rem;">
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Donor Name</div>
+                        <div style="color:#fff; font-weight:600;" id="txDetDonor">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Reference #</div>
+                        <div style="color:#fff; font-family:monospace;" id="txDetRef">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Date / Time</div>
+                        <div style="color:#fff;" id="txDetDate">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Method & Card Type</div>
+                        <div style="color:#ccc;" id="txDetMethod">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Pledge ID</div>
+                        <div style="color:#ccc; font-family:monospace;" id="txDetPledgeId">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Customer ID / Payment #</div>
+                        <div style="color:#ccc; font-family:monospace;" id="txDetCustPay">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Current Result / Status</div>
+                        <div id="txDetResultBadge">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Deposit Status</div>
+                        <div id="txDetFundedBadge">—</div>
+                    </div>
+                    <div>
+                        <div style="color:#888; font-size:0.72rem;">Deposit Batch ID</div>
+                        <div style="color:#ccc; font-family:monospace;" id="txDetBatchId">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adjustment Form Area -->
+            <form id="txAdjForm" onsubmit="submitTxAdjustment(event)">
+                <!-- Mode Selector Pills -->
+                <div style="margin-bottom: 1.25rem;">
+                    <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:#888; font-weight:600; margin-bottom:0.5rem;">Action / Adjustment Mode</div>
+                    <div class="filter-pills" id="txAdjModePills" style="margin-bottom:0;">
+                        <button type="button" class="filter-pill active" data-adjmode="edit" onclick="setTxAdjMode('edit')">
+                            ✏️ Adjust Amount & Fees
+                        </button>
+                        <button type="button" class="filter-pill" data-adjmode="credit" onclick="setTxAdjMode('credit')">
+                            ↩️ Issue Credit / Refund
+                        </button>
+                        <button type="button" class="filter-pill" data-adjmode="void" onclick="setTxAdjMode('void')">
+                            🚫 Void Transaction
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode 1: Edit Amounts & Fees -->
+                <div id="txAdjSectionEdit" class="tx-adj-section">
+                    <div class="form-grid" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="form-group">
+                            <label for="txAdjGross">Gross Amount ($) *</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="txAdjGross" oninput="recalcTxAdjNet()">
+                        </div>
+                        <div class="form-group">
+                            <label for="txAdjStatus">Transaction Status *</label>
+                            <select class="form-control" id="txAdjStatus">
+                                <option value="Approved">Approved</option>
+                                <option value="Manual">Manual</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="txAdjProcFee">Processor Fee ($)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="txAdjProcFee" oninput="recalcTxAdjNet()">
+                        </div>
+                        <div class="form-group">
+                            <label for="txAdjFundFee">Fund Fee ($)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="txAdjFundFee" oninput="recalcTxAdjNet()">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="txAdjNet">Net to Transfer ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="txAdjNet" style="font-weight:700; color:#34d399;">
+                            <div style="font-size:0.72rem; color:#888; margin-top:3px;">Auto-calculated as Gross - Processor Fee - Fund Fee. You may override if needed.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode 2: Credit / Refund -->
+                <div id="txAdjSectionCredit" class="tx-adj-section" style="display:none;">
+                    <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem;">
+                        <div style="font-size:0.82rem; color:#d8b4fe; line-height:1.45;">
+                            Crediting or refunding reduces the transferable net and updates the transaction status to Credit/Refunded.
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="txAdjCreditAmount">Credit / Refund Amount ($) *</label>
+                            <input type="number" step="0.01" min="0.01" class="form-control" id="txAdjCreditAmount" oninput="recalcTxAdjCredit()">
+                        </div>
+                        <div class="form-group" style="display:flex; align-items:flex-end; gap:0.5rem; padding-bottom:0.75rem;">
+                            <button type="button" class="btn-row-action" onclick="setFullCredit()" style="padding:0.6rem 0.9rem; font-size:0.8rem;">Full Refund</button>
+                            <button type="button" class="btn-row-action" onclick="setPartialCredit(0.5)" style="padding:0.6rem 0.9rem; font-size:0.8rem;">50% Refund</button>
+                        </div>
+                    </div>
+                    <!-- Live preview -->
+                    <div class="recon-summary-card" style="margin-bottom:1rem; padding:0.75rem 1rem;">
+                        <div style="display:grid; grid-template-columns: repeat(3, 1fr); text-align:center; gap:0.5rem;">
+                            <div>
+                                <div style="font-size:0.72rem; color:#888;">Original Gross</div>
+                                <div style="font-size:0.95rem; font-weight:700; color:#fff;" id="txCreditOrigGross">$0.00</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.72rem; color:#888;">Remaining Gross</div>
+                                <div style="font-size:0.95rem; font-weight:700; color:#fbbf24;" id="txCreditRemGross">$0.00</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.72rem; color:#888;">Updated Net Transfer</div>
+                                <div style="font-size:0.95rem; font-weight:700; color:#34d399;" id="txCreditUpdatedNet">$0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode 3: Void -->
+                <div id="txAdjSectionVoid" class="tx-adj-section" style="display:none;">
+                    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                        <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+                            <span style="font-size:1.5rem; line-height:1;">⚠️</span>
+                            <div style="font-size:0.84rem; color:#fca5a5; line-height:1.5;">
+                                <strong>Void Transaction Action:</strong>
+                                <ul style="margin: 0.4rem 0 0.4rem 1.2rem; padding:0;">
+                                    <li>Sets <code>Result = Void</code> and <code>Net = $0.00</code>.</li>
+                                    <li>Preserves original Gross amount in sheet for permanent audit log.</li>
+                                    <li>Immediately excludes this transaction from Pending Transfers and deposit batches.</li>
+                                    <li>Reverses any linked Pledge Paid balance or Scheduled Payment state.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shared Reason / Note -->
+                <div class="form-group full-width" style="margin-top:0.75rem;">
+                    <label for="txAdjReason">Reason / Bookkeeper Note</label>
+                    <input type="text" class="form-control" id="txAdjReason" placeholder="e.g. Donor requested refund, bank charge correction, test charge">
+                </div>
+
+                <div class="modal-footer" style="padding: 1rem 0 0; border-top: 1px solid rgba(255,255,255,0.06); margin-top:1rem;">
+                    <button type="button" class="modal-btn modal-btn-cancel" onclick="closeTxActionModal()">Close</button>
+                    <button type="submit" class="modal-btn modal-btn-confirm" id="txAdjSubmitBtn">Save Adjustment</button>
                 </div>
             </form>
         </div>
@@ -3047,6 +3312,65 @@ let selectedDepositRefs = new Set();
 let depFilter = 'pending';
 let allBatches = [];
 
+function parseMoneyVal(val) {
+    if (typeof val === 'number') return isNaN(val) ? NaN : val;
+    if (val === undefined || val === null || String(val).trim() === '') return NaN;
+    return parseFloat(String(val).replace(/[\$,]/g, ''));
+}
+
+function getTxFinancials(tx) {
+    const resLower = String(tx.result || '').trim().toLowerCase();
+    const fundedLower = String(tx.funded || '').trim().toLowerCase();
+    const isVoid = resLower === 'void' || resLower === 'voided' || resLower === 'v' || resLower === 'cancelled' || fundedLower === 'void';
+    const isCredit = resLower === 'credit' || resLower === 'refunded' || resLower === 'refund' || fundedLower === 'credit';
+    const isDeclined = resLower === 'declined' || resLower === 'd' || resLower === 'failed' || resLower === 'error';
+    const isCleared = fundedLower === 'cleared';
+    const isInactive = isVoid || isCredit || isDeclined;
+
+    const gross = parseMoneyVal(tx.amount) || 0;
+    const procFee = parseMoneyVal(tx.fees) || 0;
+    const fundFee = parseMoneyVal(tx.fundCharge) || 0;
+    const totalFees = Math.round((procFee + fundFee) * 100) / 100;
+
+    const parsedNet = parseMoneyVal(tx.net);
+    let net;
+    if (isVoid || isDeclined || isCredit) {
+        net = (!isNaN(parsedNet) && parsedNet === 0) ? 0 : (isVoid || isDeclined ? 0 : (!isNaN(parsedNet) ? parsedNet : 0));
+    } else if (!isNaN(parsedNet)) {
+        net = parsedNet;
+    } else {
+        net = Math.max(0, Math.round((gross - totalFees) * 100) / 100);
+    }
+
+    return {
+        gross,
+        procFee,
+        fundFee,
+        totalFees,
+        net,
+        isVoid,
+        isCredit,
+        isDeclined,
+        isCleared,
+        isInactive,
+        canBatch: !isCleared && !isInactive && net > 0.004
+    };
+}
+
+function pruneSelectedDepositRefs() {
+    const validRefs = new Set();
+    allDepositTx.forEach(tx => {
+        if (getTxFinancials(tx).canBatch && tx.reference) {
+            validRefs.add(tx.reference);
+        }
+    });
+    for (const ref of selectedDepositRefs) {
+        if (!validRefs.has(ref)) {
+            selectedDepositRefs.delete(ref);
+        }
+    }
+}
+
 async function loadDepositsTab() {
     const refreshBtn = document.getElementById('depRefreshBtn');
     const loading = document.getElementById('depLoadingState');
@@ -3076,8 +3400,10 @@ async function loadDepositsTab() {
             allBatches = [];
         }
 
+        pruneSelectedDepositRefs();
         updateDepositKPIs();
         filterDepositTransactions();
+        updateDepositSelectedCount();
         renderDepositHistory();
     } catch (err) {
         console.error('loadDepositsTab error:', err);
@@ -3093,25 +3419,27 @@ function updateDepositKPIs() {
     let clearedGross = 0, clearedNet = 0;
     let totalFees = 0, totalGross = 0;
 
-    let pendingCount = 0, clearedCount = 0;
+    let pendingCount = 0, clearedCount = 0, voidCount = 0;
 
     allDepositTx.forEach(tx => {
-        const gross = parseFloat(tx.amount) || 0;
-        const fees = parseFloat(tx.fees) || 0;
-        const net = parseFloat(tx.net) || (gross - fees);
-        const isCleared = (tx.funded || '').toLowerCase() === 'cleared';
+        const fin = getTxFinancials(tx);
 
-        totalGross += gross;
-        totalFees += fees;
+        if (fin.isVoid || fin.isDeclined || fin.isCredit) {
+            voidCount++;
+            return;
+        }
 
-        if (isCleared) {
+        totalGross += fin.gross;
+        totalFees += fin.totalFees;
+
+        if (fin.isCleared) {
             clearedCount++;
-            clearedGross += gross;
-            clearedNet += net;
-        } else {
+            clearedGross += fin.gross;
+            clearedNet += fin.net;
+        } else if (fin.canBatch) {
             pendingCount++;
-            pendingGross += gross;
-            pendingNet += net;
+            pendingGross += fin.gross;
+            pendingNet += fin.net;
         }
     });
 
@@ -3127,17 +3455,20 @@ function updateDepositKPIs() {
 
     const countPendingEl = document.getElementById('countDepPending');
     const countClearedEl = document.getElementById('countDepCleared');
+    const countVoidEl = document.getElementById('countDepVoid');
     const countAllEl = document.getElementById('countDepAll');
 
     if (countPendingEl) countPendingEl.textContent = pendingCount;
     if (countClearedEl) countClearedEl.textContent = clearedCount;
+    if (countVoidEl) countVoidEl.textContent = voidCount;
     if (countAllEl) countAllEl.textContent = allDepositTx.length;
 }
 
 function setDepFilter(f) {
     depFilter = f;
     document.querySelectorAll('#depFilterPills .filter-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === f);
+        const filterVal = btn.dataset.filter || btn.dataset.depfilter;
+        btn.classList.toggle('active', filterVal === f);
     });
     filterDepositTransactions();
 }
@@ -3146,15 +3477,17 @@ function filterDepositTransactions() {
     const search = (document.getElementById('depSearchInput')?.value || '').trim().toLowerCase();
 
     filteredDepositTx = allDepositTx.filter(tx => {
-        const isCleared = (tx.funded || '').toLowerCase() === 'cleared';
-        if (depFilter === 'pending' && isCleared) return false;
-        if (depFilter === 'cleared' && !isCleared) return false;
+        const fin = getTxFinancials(tx);
+        if (depFilter === 'pending' && !fin.canBatch) return false;
+        if (depFilter === 'cleared' && !fin.isCleared) return false;
+        if (depFilter === 'void' && !fin.isInactive) return false;
 
         if (search) {
             const donor = (tx.donorName || '').toLowerCase();
             const ref = (tx.reference || '').toLowerCase();
             const batch = (tx.depositBatchId || '').toLowerCase();
-            if (!donor.includes(search) && !ref.includes(search) && !batch.includes(search)) return false;
+            const method = (tx.method || '').toLowerCase();
+            if (!donor.includes(search) && !ref.includes(search) && !batch.includes(search) && !method.includes(search)) return false;
         }
         return true;
     });
@@ -3170,38 +3503,54 @@ function renderDepositTransactions() {
     if (filteredDepositTx.length === 0) {
         tbody.innerHTML = '';
         if (empty) empty.style.display = 'block';
+        updateDepositSelectAllCheckbox();
         return;
     }
 
     if (empty) empty.style.display = 'none';
 
     tbody.innerHTML = filteredDepositTx.map(tx => {
+        const fin = getTxFinancials(tx);
         const isSelected = selectedDepositRefs.has(tx.reference);
-        const isCleared = (tx.funded || '').toLowerCase() === 'cleared';
-        const gross = parseFloat(tx.amount) || 0;
-        const fee = parseFloat(tx.fees) || 0;
-        const net = parseFloat(tx.net) || (gross - fee);
-        const statusBadge = isCleared 
-            ? `<span class="badge badge-cleared"><span class="badge-dot"></span>Deposited</span>`
-            : `<span class="badge badge-pending"><span class="badge-dot"></span>Pending</span>`;
+
+        let statusBadge = '';
+        if (fin.isVoid) {
+            statusBadge = `<span class="badge badge-void"><span class="badge-dot"></span>Void</span>`;
+        } else if (fin.isCredit) {
+            statusBadge = `<span class="badge badge-credit"><span class="badge-dot"></span>Credit</span>`;
+        } else if (fin.isDeclined) {
+            statusBadge = `<span class="badge badge-declined"><span class="badge-dot"></span>Declined</span>`;
+        } else if (fin.isCleared) {
+            statusBadge = `<span class="badge badge-cleared"><span class="badge-dot"></span>Deposited</span>`;
+        } else {
+            statusBadge = `<span class="badge badge-pending"><span class="badge-dot"></span>Pending</span>`;
+        }
+
         const batchIdDisplay = tx.depositBatchId ? `<code style="font-size:0.75rem; color:#888;">${escapeHtml(tx.depositBatchId)}</code>` : '—';
-        const disabledAttr = isCleared ? 'disabled style="opacity:0.3; cursor:not-allowed;"' : '';
+        const disabledAttr = !fin.canBatch ? 'disabled' : '';
+        const disabledClass = !fin.canBatch ? 'is-disabled' : '';
 
         return `<tr class="${isSelected ? 'selected' : ''}">
             <td>
-                <label class="custom-checkbox">
-                    <input type="checkbox" ${isSelected ? 'checked' : ''} ${disabledAttr} onchange="toggleDepositSelection('${escapeHtml(tx.reference)}')">
+                <label class="custom-checkbox ${disabledClass}">
+                    <input type="checkbox" data-ref="${escapeHtml(tx.reference)}" ${isSelected ? 'checked' : ''} ${disabledAttr} onchange="toggleDepositSelection(this.dataset.ref)">
                     <span class="checkmark"></span>
                 </label>
             </td>
             <td>${formatDate(tx.date || tx.timestamp)}</td>
             <td class="donor-name">${escapeHtml(tx.donorName || 'Anonymous')}</td>
-            <td class="amount-cell">${formatCurrency(gross)}</td>
-            <td style="color:#ff6b6b; font-size:0.85rem;">${fee > 0 ? '-' + formatCurrency(fee) : '$0.00'}</td>
-            <td style="color:#34d399; font-weight:600;">${formatCurrency(net)}</td>
+            <td class="amount-cell">${formatCurrency(fin.gross)}</td>
+            <td style="color:#ff6b6b; font-size:0.85rem;">${fin.procFee > 0 ? '-' + formatCurrency(fin.procFee) : '$0.00'}</td>
+            <td style="color:#fbbf24; font-size:0.85rem;">${fin.fundFee > 0 ? '-' + formatCurrency(fin.fundFee) : '$0.00'}</td>
+            <td style="color:#34d399; font-weight:600;">${formatCurrency(fin.net)}</td>
             <td>${escapeHtml(tx.method || 'Card')}</td>
             <td>${statusBadge}</td>
             <td>${batchIdDisplay}</td>
+            <td style="text-align:center;">
+                <button type="button" class="btn-row-action" data-ref="${escapeHtml(tx.reference)}" onclick="openTxActionModal(this.dataset.ref)">
+                    Details / Edit
+                </button>
+            </td>
         </tr>`;
     }).join('');
 
@@ -3210,6 +3559,12 @@ function renderDepositTransactions() {
 
 function toggleDepositSelection(ref) {
     if (!ref) return;
+    const tx = allDepositTx.find(t => t.reference === ref);
+    if (tx) {
+        const fin = getTxFinancials(tx);
+        if (!fin.canBatch) return;
+    }
+
     if (selectedDepositRefs.has(ref)) {
         selectedDepositRefs.delete(ref);
     } else {
@@ -3222,8 +3577,8 @@ function toggleDepositSelection(ref) {
 function toggleAllDepositSelection(masterCheckbox) {
     const checked = masterCheckbox.checked;
     filteredDepositTx.forEach(tx => {
-        const isCleared = (tx.funded || '').toLowerCase() === 'cleared';
-        if (!isCleared && tx.reference) {
+        const fin = getTxFinancials(tx);
+        if (fin.canBatch && tx.reference) {
             if (checked) selectedDepositRefs.add(tx.reference);
             else selectedDepositRefs.delete(tx.reference);
         }
@@ -3235,44 +3590,86 @@ function toggleAllDepositSelection(masterCheckbox) {
 function updateDepositSelectAllCheckbox() {
     const master = document.getElementById('selectAllDeposits');
     if (!master) return;
-    const selectable = filteredDepositTx.filter(tx => (tx.funded || '').toLowerCase() !== 'cleared');
-    if (selectable.length === 0) {
+    const selectableRows = filteredDepositTx.filter(tx => getTxFinancials(tx).canBatch);
+    if (selectableRows.length === 0) {
         master.checked = false;
         master.indeterminate = false;
         return;
     }
-    const allSelected = selectable.every(tx => selectedDepositRefs.has(tx.reference));
-    const someSelected = selectable.some(tx => selectedDepositRefs.has(tx.reference));
+    const allSelected = selectableRows.every(tx => selectedDepositRefs.has(tx.reference));
+    const someSelected = selectableRows.some(tx => selectedDepositRefs.has(tx.reference));
     master.checked = allSelected;
     master.indeterminate = someSelected && !allSelected;
 }
 
 function updateDepositSelectedCount() {
-    const count = selectedDepositRefs.size;
-    const countEl = document.getElementById('depSelectedCount');
     const btn = document.getElementById('depCreateBatchBtn');
-    if (countEl) countEl.textContent = count;
-    if (btn) btn.disabled = (count === 0);
+    if (!btn) return;
+
+    let count = 0;
+    let selectedNet = 0;
+
+    allDepositTx.forEach(tx => {
+        if (selectedDepositRefs.has(tx.reference)) {
+            const fin = getTxFinancials(tx);
+            if (fin.canBatch) {
+                count++;
+                selectedNet += fin.net;
+            } else {
+                selectedDepositRefs.delete(tx.reference);
+            }
+        }
+    });
+
+    selectedNet = Math.round(selectedNet * 100) / 100;
+
+    if (count === 0) {
+        btn.disabled = true;
+        btn.innerHTML = '+ Create Deposit Batch (0)';
+    } else {
+        btn.disabled = false;
+        btn.innerHTML = `+ Create Deposit Batch (${count} &bull; ${formatCurrency(selectedNet)})`;
+    }
 }
 
 function openCreateDepositModal() {
     if (selectedDepositRefs.size === 0) return;
 
-    let gross = 0, fees = 0;
+    let count = 0;
+    let gross = 0;
+    let procFees = 0;
+    let fundFees = 0;
+    let net = 0;
+
     allDepositTx.forEach(tx => {
         if (selectedDepositRefs.has(tx.reference)) {
-            const g = parseFloat(tx.amount) || 0;
-            const f = parseFloat(tx.fees) || 0;
-            gross += g;
-            fees += f;
+            const fin = getTxFinancials(tx);
+            if (fin.canBatch) {
+                count++;
+                gross += fin.gross;
+                procFees += fin.procFee;
+                fundFees += fin.fundFee;
+                net += fin.net;
+            }
         }
     });
-    const net = gross - fees;
 
-    document.getElementById('depModalTxCount').textContent = selectedDepositRefs.size;
-    document.getElementById('depModalGross').textContent = formatCurrency(gross);
-    document.getElementById('depModalFees').textContent = formatCurrency(fees);
-    document.getElementById('depModalNet').textContent = formatCurrency(net);
+    gross = Math.round(gross * 100) / 100;
+    procFees = Math.round(procFees * 100) / 100;
+    fundFees = Math.round(fundFees * 100) / 100;
+    net = Math.round(net * 100) / 100;
+
+    const countEl = document.getElementById('depModalTxCount');
+    const grossEl = document.getElementById('depModalGross');
+    const feesEl = document.getElementById('depModalFees');
+    const fundFeesEl = document.getElementById('depModalFundFees');
+    const netEl = document.getElementById('depModalNet');
+
+    if (countEl) countEl.textContent = count;
+    if (grossEl) grossEl.textContent = formatCurrency(gross);
+    if (feesEl) feesEl.textContent = formatCurrency(procFees);
+    if (fundFeesEl) fundFeesEl.textContent = formatCurrency(fundFees);
+    if (netEl) netEl.textContent = formatCurrency(net);
 
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('depDepositDate').value = todayStr;
@@ -3385,6 +3782,301 @@ async function reverseDepositBatch(batchId) {
         }
     } catch (err) {
         showToast('error', 'Error reversing batch: ' + err.message);
+    }
+}
+
+// ── Transaction Details & Adjustment Modal Functions ──
+let currentActionTx = null;
+let currentAdjMode = 'edit';
+
+function openTxActionModal(ref) {
+    if (!ref) return;
+    const tx = allDepositTx.find(t => t.reference === ref || t.id === ref);
+    if (!tx) {
+        showToast('error', 'Transaction not found: ' + ref);
+        return;
+    }
+
+    currentActionTx = tx;
+    const fin = getTxFinancials(tx);
+
+    // Populate Read-Only Details
+    const subtitleEl = document.getElementById('txModalSubtitle');
+    if (subtitleEl) subtitleEl.textContent = `Ref: ${tx.reference || tx.id || '—'}`;
+
+    const setElText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || '—';
+    };
+
+    setElText('txDetDonor', tx.donorName || 'Anonymous');
+    setElText('txDetRef', tx.reference || tx.id || '—');
+    setElText('txDetDate', formatDate(tx.date || tx.timestamp));
+    setElText('txDetMethod', (tx.method || 'Card') + (tx.cardType ? ' (' + tx.cardType + ')' : ''));
+    setElText('txDetPledgeId', tx.pledgeId || '—');
+    setElText('txDetCustPay', `${tx.customerId || '—'} / ${tx.paymentNum || '—'}`);
+    setElText('txDetBatchId', tx.depositBatchId || '—');
+
+    // Status Badges
+    const resBadgeEl = document.getElementById('txDetResultBadge');
+    if (resBadgeEl) {
+        if (fin.isVoid) {
+            resBadgeEl.innerHTML = `<span class="badge badge-void"><span class="badge-dot"></span>Void</span>`;
+        } else if (fin.isCredit) {
+            resBadgeEl.innerHTML = `<span class="badge badge-credit"><span class="badge-dot"></span>Credit</span>`;
+        } else if (fin.isDeclined) {
+            resBadgeEl.innerHTML = `<span class="badge badge-declined"><span class="badge-dot"></span>Declined</span>`;
+        } else {
+            resBadgeEl.innerHTML = `<span class="badge badge-cleared"><span class="badge-dot"></span>${escapeHtml(tx.result || 'Approved')}</span>`;
+        }
+    }
+
+    const fundedBadgeEl = document.getElementById('txDetFundedBadge');
+    if (fundedBadgeEl) {
+        fundedBadgeEl.innerHTML = fin.isCleared
+            ? `<span class="badge badge-cleared"><span class="badge-dot"></span>Deposited</span>`
+            : `<span class="badge badge-pending"><span class="badge-dot"></span>Pending</span>`;
+    }
+
+    // Check Locked State (isCleared or in Deposit Batch)
+    const isLocked = fin.isCleared || !!tx.depositBatchId;
+    const lockedBanner = document.getElementById('txLockedBanner');
+    const lockedBatchEl = document.getElementById('txLockedBatchId');
+    const submitBtn = document.getElementById('txAdjSubmitBtn');
+    const formFields = document.querySelectorAll('#txAdjForm input, #txAdjForm select, #txAdjForm textarea, #txAdjModePills button');
+
+    if (isLocked) {
+        if (lockedBanner) lockedBanner.style.display = 'block';
+        if (lockedBatchEl) lockedBatchEl.textContent = tx.depositBatchId || 'Cleared Batch';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+            submitBtn.style.cursor = 'not-allowed';
+        }
+        formFields.forEach(el => { el.disabled = true; });
+    } else {
+        if (lockedBanner) lockedBanner.style.display = 'none';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+        }
+        formFields.forEach(el => { el.disabled = false; });
+    }
+
+    // Initialize Form Inputs
+    const grossInput = document.getElementById('txAdjGross');
+    const statusSelect = document.getElementById('txAdjStatus');
+    const procFeeInput = document.getElementById('txAdjProcFee');
+    const fundFeeInput = document.getElementById('txAdjFundFee');
+    const netInput = document.getElementById('txAdjNet');
+    const creditInput = document.getElementById('txAdjCreditAmount');
+    const reasonInput = document.getElementById('txAdjReason');
+
+    if (grossInput) grossInput.value = fin.gross.toFixed(2);
+    if (statusSelect) {
+        const curRes = tx.result || 'Approved';
+        statusSelect.value = ['Approved', 'Manual', 'Pending'].includes(curRes) ? curRes : 'Approved';
+    }
+    if (procFeeInput) procFeeInput.value = fin.procFee.toFixed(2);
+    if (fundFeeInput) fundFeeInput.value = fin.fundFee.toFixed(2);
+    if (netInput) netInput.value = fin.net.toFixed(2);
+    if (creditInput) creditInput.value = fin.gross.toFixed(2);
+    if (reasonInput) reasonInput.value = '';
+
+    // Set Default Mode
+    if (fin.isVoid) {
+        setTxAdjMode('void');
+    } else if (fin.isCredit) {
+        setTxAdjMode('credit');
+    } else {
+        setTxAdjMode('edit');
+    }
+
+    recalcTxAdjCredit();
+
+    const modal = document.getElementById('txActionModal');
+    if (modal) modal.classList.add('visible');
+}
+
+function closeTxActionModal() {
+    const modal = document.getElementById('txActionModal');
+    if (modal) modal.classList.remove('visible');
+    currentActionTx = null;
+}
+
+function setTxAdjMode(mode) {
+    currentAdjMode = mode;
+    document.querySelectorAll('#txAdjModePills button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.adjmode === mode);
+    });
+
+    const editSec = document.getElementById('txAdjSectionEdit');
+    const creditSec = document.getElementById('txAdjSectionCredit');
+    const voidSec = document.getElementById('txAdjSectionVoid');
+    const submitBtn = document.getElementById('txAdjSubmitBtn');
+
+    if (editSec) editSec.style.display = (mode === 'edit') ? 'block' : 'none';
+    if (creditSec) creditSec.style.display = (mode === 'credit') ? 'block' : 'none';
+    if (voidSec) voidSec.style.display = (mode === 'void') ? 'block' : 'none';
+
+    if (submitBtn && (!currentActionTx || (!getTxFinancials(currentActionTx).isCleared && !currentActionTx.depositBatchId))) {
+        if (mode === 'edit') {
+            submitBtn.textContent = 'Save Adjustment';
+            submitBtn.className = 'modal-btn modal-btn-confirm';
+            submitBtn.style.background = '';
+        } else if (mode === 'credit') {
+            submitBtn.textContent = 'Issue Credit / Refund';
+            submitBtn.className = 'modal-btn modal-btn-confirm';
+            submitBtn.style.background = '';
+        } else if (mode === 'void') {
+            submitBtn.textContent = 'Confirm Void Transaction';
+            submitBtn.className = 'modal-btn modal-btn-confirm';
+            submitBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+        }
+    }
+
+    if (mode === 'edit') recalcTxAdjNet();
+    if (mode === 'credit') recalcTxAdjCredit();
+}
+
+function recalcTxAdjNet() {
+    const g = parseMoneyVal(document.getElementById('txAdjGross')?.value) || 0;
+    const pf = parseMoneyVal(document.getElementById('txAdjProcFee')?.value) || 0;
+    const ff = parseMoneyVal(document.getElementById('txAdjFundFee')?.value) || 0;
+    const net = Math.max(0, Math.round((g - pf - ff) * 100) / 100);
+    const netEl = document.getElementById('txAdjNet');
+    if (netEl) netEl.value = net.toFixed(2);
+}
+
+function recalcTxAdjCredit() {
+    if (!currentActionTx) return;
+    const fin = getTxFinancials(currentActionTx);
+    const origGross = fin.gross;
+    const creditVal = parseMoneyVal(document.getElementById('txAdjCreditAmount')?.value) || 0;
+    const remGross = Math.max(0, Math.round((origGross - creditVal) * 100) / 100);
+    const feeRatio = origGross > 0 ? (remGross / origGross) : 0;
+    const updatedNet = remGross <= 0 ? 0 : Math.max(0, Math.round((remGross - (fin.totalFees * feeRatio)) * 100) / 100);
+
+    const origEl = document.getElementById('txCreditOrigGross');
+    const remEl = document.getElementById('txCreditRemGross');
+    const netEl = document.getElementById('txCreditUpdatedNet');
+
+    if (origEl) origEl.textContent = formatCurrency(origGross);
+    if (remEl) remEl.textContent = formatCurrency(remGross);
+    if (netEl) netEl.textContent = formatCurrency(updatedNet);
+}
+
+function setFullCredit() {
+    if (!currentActionTx) return;
+    const fin = getTxFinancials(currentActionTx);
+    const input = document.getElementById('txAdjCreditAmount');
+    if (input) input.value = fin.gross.toFixed(2);
+    recalcTxAdjCredit();
+}
+
+function setPartialCredit(ratio) {
+    if (!currentActionTx) return;
+    const fin = getTxFinancials(currentActionTx);
+    const input = document.getElementById('txAdjCreditAmount');
+    const val = Math.round(fin.gross * ratio * 100) / 100;
+    if (input) input.value = val.toFixed(2);
+    recalcTxAdjCredit();
+}
+
+async function submitTxAdjustment(e) {
+    if (e) e.preventDefault();
+    if (!currentActionTx) return;
+
+    const fin = getTxFinancials(currentActionTx);
+    if (fin.isCleared || currentActionTx.depositBatchId) {
+        showToast('error', 'Cannot adjust a locked transaction. Reverse the batch first.');
+        return;
+    }
+
+    const submitBtn = document.getElementById('txAdjSubmitBtn');
+    const originalBtnText = submitBtn ? submitBtn.textContent : 'Save';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing…';
+    }
+
+    try {
+        const reasonVal = (document.getElementById('txAdjReason')?.value || '').trim();
+        let grossVal, procFeeVal, fundFeeVal, netVal, statusVal, creditVal;
+
+        if (currentAdjMode === 'edit') {
+            grossVal = parseMoneyVal(document.getElementById('txAdjGross')?.value);
+            procFeeVal = parseMoneyVal(document.getElementById('txAdjProcFee')?.value) || 0;
+            fundFeeVal = parseMoneyVal(document.getElementById('txAdjFundFee')?.value) || 0;
+            netVal = parseMoneyVal(document.getElementById('txAdjNet')?.value);
+            statusVal = document.getElementById('txAdjStatus')?.value || 'Approved';
+            creditVal = 0;
+
+            if (isNaN(grossVal) || grossVal < 0) {
+                throw new Error('Please enter a valid gross amount.');
+            }
+            if (isNaN(netVal)) {
+                netVal = Math.max(0, Math.round((grossVal - procFeeVal - fundFeeVal) * 100) / 100);
+            }
+        } else if (currentAdjMode === 'credit') {
+            creditVal = parseMoneyVal(document.getElementById('txAdjCreditAmount')?.value);
+            if (isNaN(creditVal) || creditVal <= 0) {
+                throw new Error('Please enter a valid credit/refund amount.');
+            }
+            if (creditVal > fin.gross) {
+                throw new Error('Credit amount cannot exceed original gross amount.');
+            }
+            const isFullCredit = Math.abs(creditVal - fin.gross) < 0.005;
+            grossVal = Math.round((fin.gross - creditVal) * 100) / 100;
+            statusVal = isFullCredit ? 'Credit' : 'Approved';
+            procFeeVal = isFullCredit ? 0 : fin.procFee;
+            fundFeeVal = isFullCredit ? 0 : fin.fundFee;
+            netVal = isFullCredit ? 0 : Math.max(0, Math.round((grossVal - procFeeVal - fundFeeVal) * 100) / 100);
+        } else if (currentAdjMode === 'void') {
+            grossVal = fin.gross;
+            procFeeVal = 0;
+            fundFeeVal = 0;
+            netVal = 0;
+            statusVal = 'Void';
+            creditVal = 0;
+        }
+
+        const payload = {
+            transactionRef: currentActionTx.reference,
+            reference: currentActionTx.reference,
+            adjustmentType: currentAdjMode,
+            mode: currentAdjMode,
+            amount: grossVal,
+            gross: grossVal,
+            fees: procFeeVal,
+            procFee: procFeeVal,
+            fundCharge: fundFeeVal,
+            fundFee: fundFeeVal,
+            net: netVal,
+            status: statusVal,
+            result: statusVal,
+            creditAmount: creditVal,
+            reason: reasonVal,
+            note: reasonVal
+        };
+
+        const resp = await authPost('adjustTransaction', payload);
+        if (resp && resp.status === 'success') {
+            showToast('success', resp.message || 'Transaction successfully updated.');
+            closeTxActionModal();
+            await loadDepositsTab();
+        } else {
+            showToast('error', (resp && resp.message) ? resp.message : 'Failed to update transaction.');
+        }
+    } catch (err) {
+        console.error('submitTxAdjustment error:', err);
+        showToast('error', err.message || 'Error updating transaction.');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+        }
     }
 }
 
