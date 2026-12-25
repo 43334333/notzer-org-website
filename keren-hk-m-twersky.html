@@ -1897,16 +1897,6 @@
                 return sum % 10 === 0;
             }
         },
-getFieldStyleString();
-                this.paymentJs.createPaymentCardEntry({
-                    target: '#usaepay-card-number',
-                    style: style
-                });
-            } catch (err) {
-                console.error('USAePay init error:', err);
-                document.getElementById('usaepay-error').textContent = 'Payment fields failed to load. Please try again.';
-            }
-        },
 
         /**
          * Get field style object for iFields
@@ -1975,21 +1965,6 @@ getFieldStyleString();
                         if (!exp || exp.length < 4) { reject(new Error('Valid Expiration (MMYY) is required')); return; }
                         resolve({ token: card, exp: exp, cvv: cvv, cardType: '', last4: card.slice(-4), gateway: 'usaepay' });
                     } catch (rawErr) { reject(rawErr); }
-                }
-                            });
-                        },
-                        function(errors) {
-                            var msg = 'Payment processing error';
-                            if (errors && typeof errors === 'object') {
-                                if (Array.isArray(errors)) {
-                                    msg = errors.map(function(e) { return e.message || e; }).join(', ');
-                                } else if (errors.message) {
-                                    msg = errors.message;
-                                }
-                            }
-                            reject(new Error(msg));
-                        }
-                    );
                 } else {
                     reject(new Error('No active gateway configured'));
                 }
